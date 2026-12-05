@@ -27,6 +27,10 @@ SMBus is generally not meant to be accessed by user applications, but RGB softwa
         * This interface is used alongside `i2c-i801` on some older ASUS Intel motherboards for the on-board lighting.
         * `sudo modprobe i2c-nct6793`
         * Note: The i2c-nct6793 driver must be installed separately, see [i2c-nct6793-dkms](https://gitlab.com/CalcProgrammer1/i2c-nct6793-dkms)
+        * The Super I/O is reached through a single port block that hosts several SMBus logical devices.  The resulting bus therefore has no PCI vendor/device ID.  OpenRGB releases that predate the "Linux: Support I2C adapters without PCI ancestors" change skip any I2C bus without a PCI ancestor, so the motherboard controller is never registered even though `sudo i2cdetect -l` lists the bus.
+        * The driver names what it found in the kernel log, for example `i2c_nct6793: Found NCT6796D or compatible chip at 0x2e:0xb00`.  This confirms the chip and the I/O region before OpenRGB is run.
+        * Super I/O buses answer reads and writes but do not implement the SMBus probe.  `sudo i2cdetect -y N` on such a bus reports `Bus doesn't support detection commands`, which is expected; only `sudo i2cdetect -l` is useful.
+        * The bus number is assigned at runtime and changes across boots.  Match the description, such as `SMBus NCT6796D adapter at 0b00`, rather than the number itself when granting user access.
 
   * If you want the i2c modules to load automatically at boot, run the following:
       1. `sudo touch /etc/modules-load.d/i2c.conf`
